@@ -138,7 +138,7 @@ function arrangeCuts() {
       const id = video.pathname.split('/').pop();
       let cover;
       if (video.hostname === 'player.vimeo.com') {
-        if (id === '1236569316') cover = '/assets/coloring/erth-day-final.jpg';
+        if (id === '1236569316') cover = '/assets/coloring/erth-teaser-003.jpg';
         else if (vimeoCovers[id]) cover = 'https://i.vimeocdn.com/video/' + vimeoCovers[id] + '-d_640x360';
       } else if (video.hostname === 'www.youtube.com' && video.pathname.startsWith('/embed/')) {
         cover = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';

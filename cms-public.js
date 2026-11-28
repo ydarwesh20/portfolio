@@ -1,8 +1,11 @@
 function arrangeCuts() {
   const cards = [...document.querySelectorAll('#work .work-card')];
-  const isJozour = film => /^Jozour\b/i.test(film.querySelector('h3')?.textContent.trim() || '');
+  const isJozour = film => film.querySelector('.film-player iframe[src*="/embed/6GhaMTlWunc"]') !== null;
   for (const film of document.querySelectorAll('#work .portrait-gallery .film')) {
-    if (isJozour(film)) continue;
+    if (isJozour(film)) {
+      film.querySelector('.film-player').style.aspectRatio = '16 / 9';
+      continue;
+    }
     const heading = film.querySelector('h3');
     if (!heading) continue;
     const badge = document.createElement('span');

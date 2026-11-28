@@ -6,7 +6,7 @@
   if (!config || !host || !toggle || reduced.matches || navigator.connection?.saveData) return;
   const {clips, shuffle} = JSON.parse(config.textContent);
   if (!clips.length) return;
-  let queue = [], current, pending, timer;
+  let queue = [], current, pending, timer, retry;
   let paused = false, visible = true, lastKey;
   const key = clip => clip.provider + ':' + clip.id;
   const allowed = () => !paused && visible && !document.hidden && !reduced.matches;
@@ -87,25 +87,43 @@
     item.frame.style.width = frameWidth + 'px';
     item.frame.style.height = frameWidth * 9 / 16 + 'px';
   }
-  function schedule(delay = current?.clip.seconds != null ? current.clip.seconds * 1000 : 6500 + Math.random() * 2500) {
-    clearTimeout(timer);
-    if (allowed()) timer = setTimeout(advance, delay);
+  function startPending() {
+    if (allowed() && pending?.prepared && (!current || current.expired)) call(pending, 'play');
+  }
+  function schedule() {
+    if (!current || current.expired || !allowed()) return;
+    const item = current;
+    item.deadline = performance.now() + item.remaining;
+    timer = setTimeout(() => {
+      item.expired = true;
+      startPending();
+      timer = setTimeout(() => {
+        if (current === item) {
+          item.element.classList.remove('is-active');
+          call(item, 'pause');
+        }
+      }, 350);
+    }, item.remaining);
   }
   function ready(item) {
     if (pending !== item || item.dead) return;
-    if (!allowed()) { call(item, 'pause'); return; }
+    if (!allowed() || (current && !current.expired)) { call(item, 'pause'); return; }
     clearTimeout(item.timeout);
+    clearTimeout(timer);
     const previous = current;
     current = item;
     pending = null;
+    item.remaining = item.clip.seconds != null ? item.clip.seconds * 1000 : 6500 + Math.random() * 2500;
     item.element.classList.add('is-active');
     if (!host.dataset.startedMs) host.dataset.startedMs = String(Math.round(performance.now()));
     if (previous) {
       previous.element.classList.remove('is-active');
+      call(previous, 'pause');
       setTimeout(() => dispose(previous), 1100);
     }
     toggle.hidden = false;
     schedule();
+    advance();
   }
   async function advance() {
     if (pending || !allowed()) return;
@@ -124,7 +142,7 @@
       if (pending !== item) return;
       pending = null;
       dispose(item);
-      schedule(1200);
+      retry = setTimeout(advance, 1200);
     };
     item.timeout = setTimeout(fail, 25000);
     try {
@@ -142,7 +160,8 @@
           onReady(event) {
             if (item.dead) return;
             event.target.mute();
-            if (allowed()) event.target.playVideo();
+            item.prepared = true;
+            startPending();
           },
           onStateChange(event) {
             if (event.data === YT.PlayerState.PLAYING) ready(item);
@@ -172,21 +191,32 @@
         await player.ready();
         await player.setMuted(true);
         if (clip.start) await player.setCurrentTime(clip.start);
-        if (!item.dead && allowed()) await player.play();
+        if (item.dead) return;
+        item.prepared = true;
+        startPending();
       }
     } catch { fail(); }
   }
   function sync() {
     clearTimeout(timer);
+    clearTimeout(retry);
+    if (current && !current.expired && current.deadline != null) {
+      current.remaining = Math.max(0, current.deadline - performance.now());
+      current.deadline = null;
+    }
+    if (current?.expired) {
+      current.element.classList.remove('is-active');
+      call(current, 'pause');
+    }
     if (!allowed()) {
       call(current, 'pause');
       call(pending, 'pause');
       return;
     }
-    call(current, 'play');
-    call(pending, 'play');
-    if (current) schedule();
-    else if (!pending) advance();
+    if (current && !current.expired) call(current, 'play');
+    schedule();
+    startPending();
+    advance();
   }
   toggle.addEventListener('click', () => {
     paused = !paused;

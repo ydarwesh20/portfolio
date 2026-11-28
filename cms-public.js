@@ -1,4 +1,73 @@
+function arrangeCuts() {
+  const cards = [...document.querySelectorAll('#work .work-card')];
+  const section = title => cards.find(card => card.querySelector('.wc-title')?.textContent.trim() === title);
+  const landscape = card => card?.querySelector('.film-gallery:not(.portrait-gallery) .films');
+  const title = film => film.querySelector('h3')?.textContent.trim();
+  const find = (card, name) => [...(card?.querySelectorAll('.film') ?? [])].find(film => title(film) === name);
+  function collect(destination, source) {
+    if (!destination || !source) return;
+    for (const film of [...source.querySelectorAll('.film')]) {
+      if (film.closest('.portrait-gallery')) {
+        const player = film.querySelector('.film-player');
+        if (player) {
+          player.style.aspectRatio = '9 / 16';
+          player.style.maxWidth = '15rem';
+          player.style.marginInline = 'auto';
+        }
+      }
+      destination.append(film);
+    }
+    if (source.matches('.portrait-gallery')) source.remove();
+  }
+  function mergeLocal(card) {
+    collect(landscape(card), card?.querySelector('.portrait-gallery'));
+  }
+
+  const events = section('EVENTS & BRANDS');
+  const education = section('EDUCATION');
+  const podcasts = section('PODCASTS');
+  const interviews = section('INTERVIEWS');
+  const showreels = section('SHOWREELS');
+  mergeLocal(section('REELS & CREATIVE'));
+  mergeLocal(section('FILMS & DOCUMENTARIES'));
+  const conversations = landscape(podcasts);
+  if (conversations) {
+    collect(conversations, landscape(interviews));
+    collect(conversations, interviews?.querySelector('.portrait-gallery'));
+    for (const source of [events, education]) {
+      const film = find(source, 'The British School in Bahrain — Cinematic Interview');
+      if (film) {
+        conversations.append(film);
+        break;
+      }
+    }
+    if (interviews) interviews.remove();
+    podcasts.querySelector('.wc-title').textContent = 'PODCASTS & INTERVIEWS';
+    const description = podcasts.querySelector('.wc-copy') || podcasts.querySelector('p');
+    if (description) description.textContent = 'Podcast edits and interviews.';
+  }
+  const highlights = landscape(events);
+  if (highlights && showreels) {
+    const studio = find(showreels, 'Studio Services Showreel — Mirror Production House');
+    if (studio) highlights.prepend(studio);
+    showreels.remove();
+  }
+
+  for (const gallery of document.querySelectorAll('#work .film-gallery')) {
+    const count = gallery.querySelectorAll('.film').length;
+    const summary = gallery.querySelector('summary');
+    if (!summary) continue;
+    for (const node of summary.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        node.textContent = node.textContent.replace(/\b\d+ (vertical )?videos?\b/,
+          (_, vertical = '') => count + ' ' + vertical + (count === 1 ? 'video' : 'videos'));
+      }
+    }
+  }
+}
+
 (() => {
+  arrangeCuts();
   if (document.currentScript.dataset.mode === 'preview') {
     window.addEventListener('message', event => {
       if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'joo-focus') return;

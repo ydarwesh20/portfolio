@@ -94,9 +94,9 @@ class Studio(unittest.TestCase):
         html = self.request("GET", "/")[2]
         self.assertIn('href="#work" class="cta-btn portfolio-choice">Cuts</a>', html)
         self.assertIn('href="#coloring" class="cta-btn portfolio-choice">Coloring</a>', html)
-        self.assertEqual(html.count('class="grade-range"'), 3)
-        self.assertEqual(html.count('class="grade-still"'), 6)
-        status, headers, picture = self.request("GET", "/assets/coloring/erth-032-log.jpg")
+        self.assertEqual(html.count('class="grade-range"'), 4)
+        self.assertEqual(html.count('class="grade-still"'), 30)
+        status, headers, picture = self.request("GET", "/assets/coloring/erth-day-log.jpg")
         self.assertEqual((status, headers["Content-Type"]), (200, "image/jpeg"))
         self.assertTrue(picture.startswith(b"\xff\xd8"))
         self.assertEqual(self.request("GET", "/assets/coloring/erth-999-log.jpg")[0], 404)
@@ -115,7 +115,7 @@ class Studio(unittest.TestCase):
         self.assertNotIn("Test uploaded logo", self.request("GET", "/")[2])
         preview = self.action("preview")[2]
         self.assertIn("Test uploaded logo", preview)
-        self.assertEqual(preview.count('class="grade-range"'), 2)
+        self.assertEqual(preview.count('class="grade-range"'), 3)
         self.assertNotIn(f'data-cms-select="{client["id"]}"', preview)
         self.assertEqual(self.action("publish", {"revision": 1})[0], 200)
         self.assertIn("Test uploaded logo", self.request("GET", "/")[2])

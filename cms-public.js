@@ -32,6 +32,7 @@ function arrangeCuts() {
   mergeLocal(section('FILMS & DOCUMENTARIES'));
   const conversations = landscape(podcasts);
   if (conversations) {
+    mergeLocal(podcasts);
     collect(conversations, landscape(interviews));
     collect(conversations, interviews?.querySelector('.portrait-gallery'));
     for (const source of [events, education]) {
@@ -51,6 +52,19 @@ function arrangeCuts() {
     const studio = find(showreels, 'Studio Services Showreel — Mirror Production House');
     if (studio) highlights.prepend(studio);
     showreels.remove();
+  }
+
+  for (const link of document.querySelectorAll('#work .film-link')) {
+    const watch = new URL(link.href);
+    if (watch.hostname !== 'www.youtube.com' || watch.pathname !== '/watch') continue;
+    const timestamp = watch.searchParams.get('t')?.match(/^(\d+)s?$/);
+    const player = link.closest('.film')?.querySelector('iframe');
+    if (!timestamp || !player) continue;
+    const embed = new URL(player.src);
+    if (embed.hostname !== 'www.youtube.com' ||
+        embed.pathname !== '/embed/' + watch.searchParams.get('v')) continue;
+    embed.searchParams.set('start', timestamp[1]);
+    player.src = embed.href;
   }
 
   for (const gallery of document.querySelectorAll('#work .film-gallery')) {

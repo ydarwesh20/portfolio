@@ -1,5 +1,24 @@
 function arrangeCuts() {
   const cards = [...document.querySelectorAll('#work .work-card')];
+  const titles = {
+    OXywuDyjg9g: ['Version 02', 'Alamein Africa Forum'],
+    _FoRdQjcDhI: ['REEL 03', 'Vertical Edit — Reel 01'],
+    '8zvXewkGieM': ['REEL 03', 'Vertical Edit — Reel 02'],
+    Rt9TcO46Wmo: ['Recap 02 - Draft 01', 'GroHub — Event Recap'],
+  };
+  for (const film of document.querySelectorAll('#work .film')) {
+    const player = film.querySelector('iframe[src]');
+    const heading = film.querySelector('h3');
+    if (!player || !heading) continue;
+    const video = new URL(player.src);
+    if (video.hostname !== 'www.youtube.com' || !video.pathname.startsWith('/embed/')) continue;
+    const replacement = titles[video.pathname.split('/').pop()];
+    if (replacement && heading.textContent.trim() === replacement[0]) {
+      heading.textContent = replacement[1];
+      player.title = replacement[1];
+    }
+  }
+
   for (const film of document.querySelectorAll('#work .portrait-gallery .film')) {
     const heading = film.querySelector('h3');
     if (!heading) continue;

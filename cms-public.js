@@ -55,8 +55,24 @@ function arrangeCuts() {
   mergeLocal(reels);
   const reelGrid = landscape(reels);
   collect(reelGrid, events?.querySelector('.portrait-gallery'));
-  const amrDiab = find(reels, 'Amr Diab × Hyde Park');
-  if (amrDiab) reelGrid.prepend(amrDiab);
+  if (reels) {
+    reels.querySelector('.wc-title').textContent = 'REELS';
+    const musicFilms = [
+      find(events, 'Ahmed Saad — Live Concert'),
+      find(reels, 'Amr Diab × Hyde Park'),
+      find(reels, 'Unscripted — Freestyle Dance'),
+    ].filter(Boolean);
+    if (musicFilms.length) {
+      const music = document.createElement('div');
+      music.className = 'work-card';
+      music.innerHTML = '<span class="wc-label">Live music · Performance</span>' +
+        '<div class="wc-num"></div><h3 class="wc-title">MUSIC &amp; CONCERTS</h3>' +
+        '<details class="film-gallery"><summary>Explore 0 videos <span aria-hidden="true">＋</span></summary>' +
+        '<div class="films"></div></details>';
+      landscape(music).append(...musicFilms);
+      reels.after(music);
+    }
+  }
   const mamoura = find(education, 'Mamoura — 2026');
   if (mamoura) landscape(education)?.prepend(mamoura);
   mergeLocal(section('FILMS & DOCUMENTARIES'));
@@ -78,6 +94,8 @@ function arrangeCuts() {
     if (description) description.textContent = 'Podcast edits and interviews.';
   }
   const highlights = landscape(events);
+  const summit = find(education, 'World Schools Summit');
+  if (summit && highlights) highlights.append(summit);
   if (highlights && showreels) {
     const studio = find(showreels, 'Studio Services Showreel — Mirror Production House');
     if (studio) {
@@ -99,6 +117,10 @@ function arrangeCuts() {
     embed.searchParams.set('start', timestamp[1]);
     player.src = embed.href;
   }
+
+  document.querySelectorAll('#work .work-card .wc-num').forEach((number, index) => {
+    number.textContent = String(index + 1).padStart(2, '0');
+  });
 
   for (const gallery of document.querySelectorAll('#work .film-gallery')) {
     const count = gallery.querySelectorAll('.film').length;

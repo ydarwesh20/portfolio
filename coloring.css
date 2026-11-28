@@ -141,16 +141,6 @@ body:not(:has(#coloring)) .nav-links li:has(> a[href="#coloring"]) { display: no
   gap: 1.1rem;
 }
 .grade-comparisons > .grade-pair:first-child { grid-column: 1 / -1; }
-.grade-comparisons > .grade-pair:not(:first-child) .grade-swipe {
-  max-width: 100%;
-  width: fit-content;
-  margin-inline: auto;
-}
-.grade-comparisons > .grade-pair:not(:first-child) .grade-final {
-  width: auto;
-  max-width: 100%;
-  max-height: 15rem;
-}
 .grade-comparisons > .grade-pair:not(:first-child) figcaption { text-align: center; }
 .grade-project {
   border: 1px solid rgba(255,255,255,.14);
@@ -168,8 +158,11 @@ body:not(:has(#coloring)) .nav-links li:has(> a[href="#coloring"]) { display: no
 .grade-project[open] summary::after { content: '−'; }
 .grade-project summary img { width: clamp(76px,15vw,150px); aspect-ratio: 16 / 9; object-fit: cover; }
 .grade-project-grid { padding-inline: .75rem; }
-@media (max-width: 550px) {
-  .grade-comparisons { gap: .55rem; }
+@media (max-width: 700px) {
+  .grade-comparisons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
   .grade-comparisons > .grade-pair:nth-child(2) { max-width: none; }
-  .grade-comparisons > .grade-pair:not(:first-child) .grade-label { display: none; }
+  .grade-comparisons > .grade-pair[data-cms-key="erth-window"] { grid-column: 1 / -1; }
+  .grade-label { top: .4rem; padding: .25rem .35rem; font-size: .65rem; letter-spacing: .03em; }
+  .grade-label-log { left: .4rem; }
+  .grade-label-final { right: .4rem; }
 }

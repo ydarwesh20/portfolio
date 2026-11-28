@@ -1,6 +1,8 @@
 function arrangeCuts() {
   const cards = [...document.querySelectorAll('#work .work-card')];
+  const isJozour = film => /^Jozour\b/i.test(film.querySelector('h3')?.textContent.trim() || '');
   for (const film of document.querySelectorAll('#work .portrait-gallery .film')) {
+    if (isJozour(film)) continue;
     const heading = film.querySelector('h3');
     if (!heading) continue;
     const badge = document.createElement('span');
@@ -25,7 +27,7 @@ function arrangeCuts() {
   function collect(destination, source) {
     if (!destination || !source) return;
     for (const film of [...source.querySelectorAll('.film')]) {
-      if (film.closest('.portrait-gallery')) {
+      if (film.closest('.portrait-gallery') && !isJozour(film)) {
         const player = film.querySelector('.film-player');
         if (player) {
           player.style.aspectRatio = '9 / 16';

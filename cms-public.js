@@ -70,7 +70,7 @@ function arrangeCuts() {
         '<details class="film-gallery"><summary>Explore 0 videos <span aria-hidden="true">＋</span></summary>' +
         '<div class="films"></div></details>';
       landscape(music).append(...musicFilms);
-      reels.after(music);
+      (events || reels).after(music);
     }
   }
   const mamoura = find(education, 'Mamoura — 2026');
@@ -116,6 +116,54 @@ function arrangeCuts() {
         embed.pathname !== '/embed/' + watch.searchParams.get('v')) continue;
     embed.searchParams.set('start', timestamp[1]);
     player.src = embed.href;
+  }
+
+  const vimeoCovers = {
+    '1186982350': '2198990426-6c14414cd03327da5a3243f318d02a6432fc4e96f6d1434a9e24b511ccf693b4',
+    '1249368677': '2230679302-abd7700bf543d380c04348c036c7b00377ae0ef3649d50048ae3f978069437e4',
+    '1236581291': '2213128875-7f196295393cebdd312675dd878c93b06d5b6e9b2eba60bcbcfa83da345cbef1',
+    '1225288241': '2198989078-abcedd4f189d7686aa00e28687824694aec55524295dc41643e7348f96651463',
+    '1181707417': '2145088906-48afa8ad395af5ae95e75f6fc8928b3f5d7a68225b5fb6b89972ef5b9c882966',
+    '1236560362': '2213124670-24b3d6fa880878b892f6b620a7d80439a40a18599730725d0a12f27507986a31',
+    '1249618878': '2230034273-eb06456eb9e6ad514aefa79ed8c368145bce6994beead470ff9d98277a1047f3',
+    '1250324177': '2230932452-0c5d82dfd50b7bc6a9c0a70fc9cd44d143ae916cd54b5ad16724eafd02b3643f',
+    '1171459950': '2130972531-a5b065ec4bc9c00b7b37f03f01529d315bb787f58ab817361a35e41f545bc255',
+    '1098886781': '2033648352-5ab31b41948a4a4ef4738bcb1097e73e1e71cba6bb7fc107181bb6fd8c72580b',
+    '1163021817': '2119049323-87f389fc6ee830a2d4cf9c6472f51881d28af9dfa9cdd525ff141af11addcbe8',
+  };
+  for (const card of document.querySelectorAll('#work .work-card')) {
+    const frames = [];
+    for (const player of card.querySelectorAll('.film-player iframe[src]')) {
+      const video = new URL(player.src);
+      const id = video.pathname.split('/').pop();
+      let cover;
+      if (video.hostname === 'player.vimeo.com') {
+        if (id === '1236569316') cover = '/assets/coloring/erth-day-final.jpg';
+        else if (vimeoCovers[id]) cover = 'https://i.vimeocdn.com/video/' + vimeoCovers[id] + '-d_640x360';
+      } else if (video.hostname === 'www.youtube.com' && video.pathname.startsWith('/embed/')) {
+        cover = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+      }
+      if (cover && !frames.includes(cover)) frames.push(cover);
+      if (frames.length === 3) break;
+    }
+    const previousArt = card.querySelector('.category-art');
+    if (!frames.length) {
+      previousArt?.remove();
+      continue;
+    }
+    const artwork = previousArt || document.createElement('div');
+    artwork.className = 'category-art';
+    artwork.setAttribute('aria-hidden', 'true');
+    artwork.style.gridTemplateColumns = 'repeat(' + frames.length + ', minmax(0, 1fr))';
+    artwork.replaceChildren(...frames.map(src => {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.src = src;
+      return image;
+    }));
+    if (!previousArt) card.prepend(artwork);
   }
 
   document.querySelectorAll('#work .work-card .wc-num').forEach((number, index) => {

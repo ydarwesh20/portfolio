@@ -1,5 +1,23 @@
 function arrangeCuts() {
   const cards = [...document.querySelectorAll('#work .work-card')];
+  for (const film of document.querySelectorAll('#work .portrait-gallery .film')) {
+    const heading = film.querySelector('h3');
+    if (!heading) continue;
+    const badge = document.createElement('span');
+    badge.textContent = 'Vertical';
+    Object.assign(badge.style, {
+      display: 'inline-block',
+      marginInlineStart: '.6em',
+      padding: '.15em .45em',
+      border: '1px solid currentColor',
+      borderRadius: '.25em',
+      color: 'var(--gold, #d8b86e)',
+      fontSize: '.65em',
+      letterSpacing: '.04em',
+      verticalAlign: 'middle',
+    });
+    heading.after(badge);
+  }
   const section = title => cards.find(card => card.querySelector('.wc-title')?.textContent.trim() === title);
   const landscape = card => card?.querySelector('.film-gallery:not(.portrait-gallery) .films');
   const title = film => film.querySelector('h3')?.textContent.trim();
@@ -50,7 +68,10 @@ function arrangeCuts() {
   const highlights = landscape(events);
   if (highlights && showreels) {
     const studio = find(showreels, 'Studio Services Showreel — Mirror Production House');
-    if (studio) highlights.prepend(studio);
+    if (studio) {
+      const eighth = highlights.querySelectorAll(':scope > .film')[7];
+      highlights.insertBefore(studio, eighth || null);
+    }
     showreels.remove();
   }
 
@@ -82,6 +103,7 @@ function arrangeCuts() {
 
 (() => {
   arrangeCuts();
+  document.querySelectorAll('.film-link').forEach(link => link.remove());
   if (document.currentScript.dataset.mode === 'preview') {
     window.addEventListener('message', event => {
       if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'joo-focus') return;

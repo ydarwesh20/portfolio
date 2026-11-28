@@ -13,7 +13,7 @@
   video.loop = true;
   video.playsInline = true;
   video.preload = 'auto';
-  video.src = '/hero-montage.mp4';
+  video.src = '/hero-montage-v2.mp4';
   video.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
   host.replaceChildren(video);
 

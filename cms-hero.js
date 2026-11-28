@@ -153,8 +153,7 @@
         item.play = () => player.playVideo();
         item.destroy = () => player.destroy();
       } else {
-        await loadVimeo();
-        if (item.dead) return;
+        const sdk = loadVimeo();
         const params = new URLSearchParams({dnt: '1', muted: '1', controls: '0',
           playsinline: '1', loop: '1', autopause: '0'});
         if (clip.access) params.set('h', clip.access);
@@ -162,6 +161,8 @@
         element.append(frame);
         host.append(element);
         cover(item);
+        await sdk;
+        if (item.dead) return;
         const player = new Vimeo.Player(frame);
         item.pause = () => player.pause();
         item.play = () => player.play();

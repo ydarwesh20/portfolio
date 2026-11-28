@@ -1,11 +1,6 @@
 function arrangeCuts() {
   const cards = [...document.querySelectorAll('#work .work-card')];
-  const isJozour = film => film.querySelector('.film-player iframe[src*="/embed/6GhaMTlWunc"]') !== null;
   for (const film of document.querySelectorAll('#work .portrait-gallery .film')) {
-    if (isJozour(film)) {
-      film.querySelector('.film-player').style.aspectRatio = '16 / 9';
-      continue;
-    }
     const heading = film.querySelector('h3');
     if (!heading) continue;
     const badge = document.createElement('span');
@@ -30,7 +25,7 @@ function arrangeCuts() {
   function collect(destination, source) {
     if (!destination || !source) return;
     for (const film of [...source.querySelectorAll('.film')]) {
-      if (film.closest('.portrait-gallery') && !isJozour(film)) {
+      if (film.closest('.portrait-gallery')) {
         const player = film.querySelector('.film-player');
         if (player) {
           player.style.aspectRatio = '9 / 16';
@@ -75,7 +70,7 @@ function arrangeCuts() {
   }
   const mamoura = find(education, 'Mamoura — 2026');
   if (mamoura) landscape(education)?.prepend(mamoura);
-  mergeLocal(section('FILMS & DOCUMENTARIES'));
+  const documentaries = section('FILMS & DOCUMENTARIES');
   const conversations = landscape(podcasts);
   if (conversations) {
     mergeLocal(podcasts);
@@ -88,10 +83,13 @@ function arrangeCuts() {
         break;
       }
     }
+    const erth = find(documentaries, 'ERTH — Short Documentary Film Teaser');
+    if (erth) conversations.append(erth);
+    documentaries?.remove();
     if (interviews) interviews.remove();
-    podcasts.querySelector('.wc-title').textContent = 'PODCASTS & INTERVIEWS';
+    podcasts.querySelector('.wc-title').textContent = 'FILMS & LONG FORMAT';
     const description = podcasts.querySelector('.wc-copy') || podcasts.querySelector('p');
-    if (description) description.textContent = 'Podcast edits and interviews.';
+    if (description) description.textContent = 'Documentary films, podcasts and interviews.';
   }
   const highlights = landscape(events);
   const summit = find(education, 'World Schools Summit');

@@ -51,7 +51,14 @@ function arrangeCuts() {
   const podcasts = section('PODCASTS');
   const interviews = section('INTERVIEWS');
   const showreels = section('SHOWREELS');
-  mergeLocal(section('REELS & CREATIVE'));
+  const reels = section('REELS & CREATIVE');
+  mergeLocal(reels);
+  const reelGrid = landscape(reels);
+  collect(reelGrid, events?.querySelector('.portrait-gallery'));
+  const amrDiab = find(reels, 'Amr Diab × Hyde Park');
+  if (amrDiab) reelGrid.prepend(amrDiab);
+  const mamoura = find(education, 'Mamoura — 2026');
+  if (mamoura) landscape(education)?.prepend(mamoura);
   mergeLocal(section('FILMS & DOCUMENTARIES'));
   const conversations = landscape(podcasts);
   if (conversations) {

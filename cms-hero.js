@@ -10,6 +10,17 @@
   let paused = false, visible = true, lastKey;
   const key = clip => clip.provider + ':' + clip.id;
   const allowed = () => !paused && visible && !document.hidden && !reduced.matches;
+  const motion = document.createElement('video');
+  motion.muted = true;
+  motion.defaultMuted = true;
+  motion.loop = true;
+  motion.playsInline = true;
+  motion.preload = 'auto';
+  motion.src = '/hero-motion.mp4';
+  motion.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  host.style.backgroundImage = 'none';
+  host.prepend(motion);
+
   try { lastKey = sessionStorage.getItem('joo-cms-last-background'); } catch {}
   function next() {
     if (!queue.length) {
@@ -209,10 +220,12 @@
       call(current, 'pause');
     }
     if (!allowed()) {
+      motion.pause();
       call(current, 'pause');
       call(pending, 'pause');
       return;
     }
+    call(motion, 'play');
     if (current && !current.expired) call(current, 'play');
     schedule();
     startPending();
@@ -228,4 +241,5 @@
   reduced.addEventListener('change', sync);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(host);
   new ResizeObserver(() => { cover(current); cover(pending); }).observe(host);
+  sync();
 })();
